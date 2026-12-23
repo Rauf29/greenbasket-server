@@ -38,6 +38,55 @@ export async function submitCheckout(
   }
 }
 
+export async function getCustomerOverview(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = new Types.ObjectId(req.user!.id);
+    const [statsAgg, recentOrders] = await Promise.all([
+      OrderModel.aggregate([
+        { $match: { userId } },
+        {
+          $group: {
+            _id: null,
+            totalOrders: { $sum: 1 },
+            pendingOrders: {
+              $sum: { $cond: [{ $eq: ["$orderStatus", "pending"] }, 1, 0] },
+            },
+            completedOrders: {
+              $sum: { $cond: [{ $eq: ["$orderStatus", "delivered"] }, 1, 0] },
+            },
+            cancelledOrders: {
+              $sum: { $cond: [{ $eq: ["$orderStatus", "cancelled"] }, 1, 0] },
+            },
+          },
+        },
+      ]),
+      OrderModel.find({ userId })
+        .populate("storeId", "name slug")
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+    ]);
+
+    const stats = (statsAgg[0] as Record<string, number> | undefined) ?? {};
+    res.status(200).json({
+      success: true,
+      data: {
+        totalOrders: stats.totalOrders ?? 0,
+        pendingOrders: stats.pendingOrders ?? 0,
+        completedOrders: stats.completedOrders ?? 0,
+        cancelledOrders: stats.cancelledOrders ?? 0,
+        recentOrders,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getMyOrders(
   req: Request,
   res: Response,

@@ -17,11 +17,13 @@
   },
   "dependencies": {
     "better-auth": "^1.7.31",
+    "cloudinary": "^2.12.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.0.0",
     "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
     "stripe": "^23.4.0",
     "zod": "^3.24.2"
   },
@@ -29,6 +31,7 @@
     "@eslint/js": "^9.22.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.13.10",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.22.0",

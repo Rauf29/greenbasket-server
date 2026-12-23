@@ -11,6 +11,7 @@ import { requestLogger } from "./middleware/requestLogger";
 import { adminRoutes } from "./routes/admin.routes";
 import { cartRoutes } from "./routes/cart.routes";
 import { categoryRoutes } from "./routes/category.routes";
+import { managerRoutes } from "./routes/manager.routes";
 import { orderRoutes } from "./routes/order.routes";
 import { paymentRoutes } from "./routes/payment.routes";
 import { productRoutes } from "./routes/product.routes";
@@ -83,6 +84,7 @@ export function createApp(): Express {
   app.use("/api/payments", paymentRoutes);
   app.use("/api/profile", profileRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/manager", managerRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

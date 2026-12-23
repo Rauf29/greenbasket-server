@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   cancelMyOrder,
   getCheckoutPreview,
+  getCustomerOverview,
   getMyOrders,
   submitCheckout,
 } from "../controllers/order.controller";
@@ -13,6 +14,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.get("/customer-overview", getCustomerOverview);
 router.get("/checkout-preview", getCheckoutPreview);
 router.post("/checkout", validateRequest({ body: checkoutSchema }), submitCheckout);
 router.get("/my", getMyOrders);

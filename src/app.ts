@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLogger } from "./middleware/requestLogger";
 import { categoryRoutes } from "./routes/category.routes";
+import { productRoutes } from "./routes/product.routes";
 
 function buildAllowedOrigins(): string[] {
   return env.CLIENT_URL.split(",")
@@ -67,6 +68,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/categories", categoryRoutes);
+  app.use("/api/products", productRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

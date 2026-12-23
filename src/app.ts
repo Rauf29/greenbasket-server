@@ -10,6 +10,8 @@ import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLogger } from "./middleware/requestLogger";
 import { cartRoutes } from "./routes/cart.routes";
 import { categoryRoutes } from "./routes/category.routes";
+import { orderRoutes } from "./routes/order.routes";
+import { paymentRoutes } from "./routes/payment.routes";
 import { productRoutes } from "./routes/product.routes";
 
 function buildAllowedOrigins(): string[] {
@@ -75,6 +77,8 @@ export function createApp(): Express {
   app.use("/api/categories", categoryRoutes);
   app.use("/api/products", productRoutes);
   app.use("/api/cart", cartRoutes);
+  app.use("/api/orders", orderRoutes);
+  app.use("/api/payments", paymentRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

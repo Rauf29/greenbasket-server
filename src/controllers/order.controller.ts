@@ -133,6 +133,9 @@ export async function cancelMyOrder(
     }
 
     order.orderStatus = "cancelled";
+    if (order.paymentMethod === "STRIPE" && order.paymentStatus === "Paid") {
+      order.refundStatus = "requested";
+    }
     if (!order.stockRestored) {
       await restoreInventory(
         order.items.map((item: IOrderItem) => ({

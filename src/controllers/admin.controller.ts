@@ -7,6 +7,7 @@ import { PlatformSettingsModel, SUPPORTED_CURRENCIES } from "../models/PlatformS
 import { ProductModel } from "../models/Product.model";
 import { StoreModel } from "../models/Store.model";
 import { UserModel } from "../models/User.model";
+import { executeStripeRefund } from "../services/refund.service";
 import { AppError } from "../utils/AppError";
 import { toSlug } from "../utils/slug";
 
@@ -281,6 +282,73 @@ export async function updatePlatformSettings(
       { $set: updateData },
       { upsert: true, returnDocument: "after", runValidators: true },
     ).lean();
+
+    res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listRefundRequests(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const orders = await OrderModel.find({ refundStatus: { $ne: "none" } })
+      .populate("userId", "name email")
+      .populate("storeId", "name")
+      .sort({ updatedAt: -1 })
+      .lean();
+    res.status(200).json({ success: true, data: orders });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function approveRefundRequest(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const orderId = String(req.params.orderId ?? "");
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new AppError("Invalid order ID", 400, "INVALID_ORDER_ID");
+    }
+
+    const order = await OrderModel.findById(orderId);
+    if (!order) {
+      throw new AppError("Order not found", 404, "ORDER_NOT_FOUND");
+    }
+
+    const refunded = await executeStripeRefund(order);
+    res.status(200).json({ success: true, data: refunded });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function rejectRefundRequest(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const orderId = String(req.params.orderId ?? "");
+    if (!Types.ObjectId.isValid(orderId)) {
+      throw new AppError("Invalid order ID", 400, "INVALID_ORDER_ID");
+    }
+
+    const updated = await OrderModel.findOneAndUpdate(
+      { _id: new Types.ObjectId(orderId), refundStatus: "requested" },
+      { $set: { refundStatus: "rejected" } },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      throw new AppError("Pending refund request not found", 404, "REFUND_REQUEST_NOT_FOUND");
+    }
 
     res.status(200).json({ success: true, data: updated });
   } catch (err) {

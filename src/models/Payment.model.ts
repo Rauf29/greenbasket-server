@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
-export const TRANSACTION_STATUSES = ["Paid", "Unpaid", "Failed", "Cancelled"] as const;
+export const TRANSACTION_STATUSES = ["Paid", "Unpaid", "Failed", "Cancelled", "Refunded"] as const;
 export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
 
 export interface IPayment extends Document {

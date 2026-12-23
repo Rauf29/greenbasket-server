@@ -8,6 +8,7 @@ import { ProductModel } from "../models/Product.model";
 import { StoreModel } from "../models/Store.model";
 import { uploadImageBuffer } from "../services/cloudinary.service";
 import { restoreInventory } from "../services/inventory.service";
+import { executeStripeRefund } from "../services/refund.service";
 import { AppError } from "../utils/AppError";
 import {
   canTransitionOrderStatus,
@@ -350,6 +351,14 @@ export async function updateManagerOrderStatus(
     }
 
     await order.save();
+    if (
+      orderStatus === "cancelled" &&
+      order.paymentMethod === "STRIPE" &&
+      order.paymentStatus === "Paid"
+    ) {
+      await executeStripeRefund(order);
+    }
+
     res.status(200).json({ success: true, data: order });
   } catch (err) {
     next(err);

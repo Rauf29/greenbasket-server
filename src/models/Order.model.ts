@@ -4,8 +4,11 @@ import { ORDER_STATUSES, OrderStatus } from "../utils/orderStateMachine";
 export const PAYMENT_METHODS = ["COD", "STRIPE"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-export const PAYMENT_STATUSES = ["Paid", "Unpaid"] as const;
+export const PAYMENT_STATUSES = ["Paid", "Unpaid", "Refunded"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const REFUND_STATUSES = ["none", "requested", "refunded", "rejected"] as const;
+export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 export interface IOrderItem {
   productId: Types.ObjectId;
@@ -38,6 +41,8 @@ export interface IOrder extends Document {
   currency: string;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  refundStatus: RefundStatus;
+  refundId?: string | null;
   orderStatus: OrderStatus;
   stockRestored: boolean;
   createdAt: Date;
@@ -82,6 +87,8 @@ const orderSchema = new Schema<IOrder>(
     currency: { type: String, required: true, default: "BDT" },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "Unpaid", required: true },
+    refundStatus: { type: String, enum: REFUND_STATUSES, default: "none", required: true },
+    refundId: { type: String, default: null },
     orderStatus: { type: String, enum: ORDER_STATUSES, default: "pending", required: true },
     stockRestored: { type: Boolean, default: false },
   },

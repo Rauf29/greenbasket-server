@@ -40,8 +40,12 @@ export function createApp(): Express {
   );
 
   // Mount Better Auth before express.json() so it can read the raw request stream
-  app.all("/api/auth/*splat", (req: Request, res: Response) => {
-    void toNodeHandler(getAuth())(req, res);
+  app.use((req: Request, res: Response, next) => {
+    if (req.path === "/api/auth" || req.path.startsWith("/api/auth/")) {
+      void toNodeHandler(getAuth())(req, res);
+      return;
+    }
+    next();
   });
 
   app.use(express.json({ limit: "1mb" }));

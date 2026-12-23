@@ -8,6 +8,7 @@ import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLogger } from "./middleware/requestLogger";
+import { cartRoutes } from "./routes/cart.routes";
 import { categoryRoutes } from "./routes/category.routes";
 import { productRoutes } from "./routes/product.routes";
 
@@ -69,6 +70,7 @@ export function createApp(): Express {
 
   app.use("/api/categories", categoryRoutes);
   app.use("/api/products", productRoutes);
+  app.use("/api/cart", cartRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

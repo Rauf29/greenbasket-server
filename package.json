@@ -12,7 +12,8 @@
     "format:check": "prettier --check \"src/**/*.ts\"",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:catalogue": "tsx src/scripts/seedCatalogue.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.31",

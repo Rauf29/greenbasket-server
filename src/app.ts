@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLogger } from "./middleware/requestLogger";
 import { adminRoutes } from "./routes/admin.routes";
+import { aiRoutes } from "./routes/ai.routes";
 import { cartRoutes } from "./routes/cart.routes";
 import { categoryRoutes } from "./routes/category.routes";
 import { managerRoutes } from "./routes/manager.routes";
@@ -85,6 +86,7 @@ export function createApp(): Express {
   app.use("/api/profile", profileRoutes);
   app.use("/api/admin", adminRoutes);
   app.use("/api/manager", managerRoutes);
+  app.use("/api/ai", aiRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

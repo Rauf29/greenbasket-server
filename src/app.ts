@@ -8,6 +8,7 @@ import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { requestIdMiddleware } from "./middleware/requestId";
 import { requestLogger } from "./middleware/requestLogger";
+import { categoryRoutes } from "./routes/category.routes";
 
 function buildAllowedOrigins(): string[] {
   return env.CLIENT_URL.split(",")
@@ -64,6 +65,8 @@ export function createApp(): Express {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use("/api/categories", categoryRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

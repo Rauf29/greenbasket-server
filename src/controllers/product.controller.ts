@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { Types } from "mongoose";
+import "../models/Category.model";
 import { ProductModel } from "../models/Product.model";
+import "../models/Store.model";
 import {
   buildProductFilter,
   buildProductSort,

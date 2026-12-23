@@ -1,6 +1,9 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import mongoose from "mongoose";
+import { UserModel } from "../models/User.model";
+import { isAllowedPublicRole, validatePasswordPolicy } from "../validators/auth.validator";
 import { env } from "./env";
 
 function buildTrustedOrigins(): string[] {
@@ -50,6 +53,50 @@ function createAuthInstance() {
           type: "string",
           required: false,
           input: false,
+        },
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email") {
+          return;
+        }
+        const body = (ctx.body ?? {}) as Record<string, unknown>;
+        const password = typeof body.password === "string" ? body.password : "";
+        const pwdCheck = validatePasswordPolicy(password);
+        if (!pwdCheck.valid) {
+          throw new APIError("BAD_REQUEST", {
+            message: pwdCheck.message ?? "Password does not meet policy requirements",
+          });
+        }
+        if (!isAllowedPublicRole(body.role)) {
+          throw new APIError("BAD_REQUEST", {
+            message: "Public registration only allows customer or store_manager roles",
+          });
+        }
+      }),
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            const rawRole = (user as Record<string, unknown>).role;
+            const safeRole = rawRole === "store_manager" ? "store_manager" : "customer";
+            await UserModel.findOneAndUpdate(
+              { email: user.email.toLowerCase() },
+              {
+                $setOnInsert: {
+                  name: user.name,
+                  email: user.email.toLowerCase(),
+                  image: user.image ?? undefined,
+                  role: safeRole,
+                  isActive: true,
+                  authUserId: user.id,
+                },
+              },
+              { upsert: true, new: true },
+            );
+          },
         },
       },
     },

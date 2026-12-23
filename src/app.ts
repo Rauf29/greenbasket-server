@@ -1,6 +1,8 @@
+import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express, { Express, Request, Response } from "express";
 import helmet from "helmet";
+import { getAuth } from "./config/auth";
 import { isDatabaseReady } from "./config/db";
 import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
@@ -33,6 +35,12 @@ export function createApp(): Express {
       credentials: true,
     }),
   );
+
+  // Mount Better Auth before express.json() so it can read the raw request stream
+  app.all("/api/auth/*splat", (req: Request, res: Response) => {
+    void toNodeHandler(getAuth())(req, res);
+  });
+
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 

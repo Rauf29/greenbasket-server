@@ -85,6 +85,10 @@ async function handleUnpaidSessionTermination(
   for (const order of orders) {
     if (order.orderStatus !== "cancelled") {
       order.orderStatus = "cancelled";
+      order.statusHistory = [
+        ...(order.statusHistory ?? []),
+        { status: "cancelled", changedAt: new Date() },
+      ];
       if (!order.stockRestored) {
         await restoreInventory(
           order.items.map((item: IOrderItem) => ({

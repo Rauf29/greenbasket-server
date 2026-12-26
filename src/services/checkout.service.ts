@@ -196,6 +196,7 @@ export async function placeOrder(
       paymentMethod,
       paymentStatus: "Unpaid",
       orderStatus: "pending",
+      statusHistory: [{ status: "pending", changedAt: new Date() }],
       stockRestored: false,
     })),
   );

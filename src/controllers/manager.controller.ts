@@ -337,6 +337,10 @@ export async function updateManagerOrderStatus(
     }
 
     order.orderStatus = orderStatus;
+    order.statusHistory = [
+      ...(order.statusHistory ?? []),
+      { status: orderStatus, changedAt: new Date() },
+    ];
     if (orderStatus === "delivered" && order.paymentMethod === "COD") {
       order.paymentStatus = "Paid";
     }

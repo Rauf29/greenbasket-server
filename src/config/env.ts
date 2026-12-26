@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(5000),
+  PORT: z.coerce.number().int().positive().default(5050),
   CLIENT_URL: z.string().url().default("http://localhost:3000"),
 
   MONGODB_URI: z.string().min(1).optional(),
@@ -17,15 +17,10 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
 
   GEMINI_API_KEY: z.string().min(1).optional(),
-
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
-  SSLCOMMERZ_STORE_ID: z.string().min(1).optional(),
-  SSLCOMMERZ_STORE_PASSWD: z.string().min(1).optional(),
-  SSLCOMMERZ_IS_SANDBOX: z
-    .enum(["true", "false"])
-    .default("true")
-    .transform((v) => v === "true"),
+
+  SMTP_USER: z.string().email().optional(),
+  SMTP_PASS: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;

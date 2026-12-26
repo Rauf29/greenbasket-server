@@ -15,7 +15,7 @@ router.get("/", listCategories);
 router.post(
   "/",
   requireAuth,
-  requireRole("admin"),
+  requireRole("admin", "store_manager"),
   validateRequest({ body: createCategorySchema }),
   createCategory,
 );

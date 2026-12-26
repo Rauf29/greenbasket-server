@@ -9,6 +9,7 @@ import { StoreModel } from "../models/Store.model";
 import { UserModel } from "../models/User.model";
 import { executeStripeRefund } from "../services/refund.service";
 import { AppError } from "../utils/AppError";
+import { ORDER_STATUSES } from "../utils/orderStateMachine";
 import { toSlug } from "../utils/slug";
 
 export const createStoreSchema = z.object({
@@ -243,6 +244,35 @@ export async function listAdminTransactions(
       .lean();
 
     res.status(200).json({ success: true, data: transactions });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listAdminOrders(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const status = typeof req.query.status === "string" ? req.query.status : "";
+    const storeId = typeof req.query.storeId === "string" ? req.query.storeId : "";
+
+    const filter: Record<string, unknown> = {};
+    if (status && (ORDER_STATUSES as readonly string[]).includes(status)) {
+      filter.orderStatus = status;
+    }
+    if (storeId && Types.ObjectId.isValid(storeId)) {
+      filter.storeId = new Types.ObjectId(storeId);
+    }
+
+    const orders = await OrderModel.find(filter)
+      .populate("userId", "name email")
+      .populate("storeId", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({ success: true, data: orders });
   } catch (err) {
     next(err);
   }

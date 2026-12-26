@@ -28,6 +28,11 @@ export interface IDeliveryAddress {
   address: string;
 }
 
+export interface IOrderStatusEvent {
+  status: OrderStatus;
+  changedAt: Date;
+}
+
 export interface IOrder extends Document {
   orderNumber: string;
   userId: Types.ObjectId;
@@ -44,6 +49,7 @@ export interface IOrder extends Document {
   refundStatus: RefundStatus;
   refundId?: string | null;
   orderStatus: OrderStatus;
+  statusHistory: IOrderStatusEvent[];
   stockRestored: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -73,6 +79,14 @@ const deliveryAddressSchema = new Schema<IDeliveryAddress>(
   { _id: false },
 );
 
+const statusEventSchema = new Schema<IOrderStatusEvent>(
+  {
+    status: { type: String, enum: ORDER_STATUSES, required: true },
+    changedAt: { type: Date, required: true, default: Date.now },
+  },
+  { _id: false },
+);
+
 const orderSchema = new Schema<IOrder>(
   {
     orderNumber: { type: String, required: true, unique: true, index: true },
@@ -90,6 +104,7 @@ const orderSchema = new Schema<IOrder>(
     refundStatus: { type: String, enum: REFUND_STATUSES, default: "none", required: true },
     refundId: { type: String, default: null },
     orderStatus: { type: String, enum: ORDER_STATUSES, default: "pending", required: true },
+    statusHistory: { type: [statusEventSchema], default: [] },
     stockRestored: { type: Boolean, default: false },
   },
   { timestamps: true },

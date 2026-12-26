@@ -5,6 +5,7 @@ import {
   createStoreSchema,
   getAdminOverview,
   getPlatformSettings,
+  listAdminOrders,
   listAdminStores,
   listAdminTransactions,
   listRefundRequests,
@@ -31,6 +32,7 @@ router.patch(
 );
 router.get("/stores", listAdminStores);
 router.post("/stores", validateRequest({ body: createStoreSchema }), createStore);
+router.get("/orders", listAdminOrders);
 router.get("/transactions", listAdminTransactions);
 router.get("/refunds", listRefundRequests);
 router.post("/refunds/:orderId/approve", approveRefundRequest);

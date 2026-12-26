@@ -133,6 +133,10 @@ export async function cancelMyOrder(
     }
 
     order.orderStatus = "cancelled";
+    order.statusHistory = [
+      ...(order.statusHistory ?? []),
+      { status: "cancelled", changedAt: new Date() },
+    ];
     if (order.paymentMethod === "STRIPE" && order.paymentStatus === "Paid") {
       order.refundStatus = "requested";
     }
